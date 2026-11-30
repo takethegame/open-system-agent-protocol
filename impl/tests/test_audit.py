@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from osap import JsonStore, audit
+from osap.audit import verify_chain
 from osap.errors import OsapError
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
