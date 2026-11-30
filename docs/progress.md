@@ -1896,6 +1896,7 @@ python3 tools/check_docs.py
 | 2026-11-30 | **跨设备/跨组织信任根设计提案**:新建 `docs/cross-device-trust.md`(非规范性 0.2/0.3 提案)——设备身份(`did:key` 自认证)、三类信任根(手动配对/账号联邦/组织联邦)、凭证跨设备语义(衰减不反转、撤销尽力而为 + 执行前检查兜底)、P1 从可选变 MUST、数据边界(受控复制,不做通用远端解析)、威胁模型与开放问题;roadmap 冻结表链接 |
 | 2026-11-30 | **语义发现实现(§15 开放问题 6)**:新建 `docs/semantic-discovery.md`(DPIA 六条隐私规则:本地计算/不持久化/不记录/查询向量不出设备/过滤不可被语义绕过/不内置模型;混合排序 `alpha·结构化 + (1-alpha)·余弦`,默认 0.5;wire format 零变更——`intent` 已在 0.1)+ `impl/osap/semantic.py`(`SemanticIndex`,`embed` 注入,测试用确定性词袋投影)+ `Registry.visible()` 抽取(§6.5 MUST 过滤共享)——17 条新测试,累计 892 tests |
 | 2026-11-30 | **多用户共享会话设计提案**:新建 `docs/multi-user-sessions.md`(非规范性 0.2/0.3 提案,开放问题 4)——主体身份来自内核 UID(信封零变更)、任务树主体创建时绑定且不可变、代理执行(`on_behalf_of`)逐任务同意可撤销、共享 = 显式发布(对象发布/撤销,黑板与同意不共享)、执行点全部复用 0.1 既有钩子(`authorize_cross_user`/per-user 审计分区)、威胁模型与五条开放问题 |
+| 2026-11-30 | **多实例 Bus 设计提案**:新建 `docs/multi-instance-bus.md`(非规范性 0.2/0.3 提案,开放问题 14)——分区优先于复制(任务按 `task_id`、审计按 `user`——分区路径 0.1 已实现)、租约 + fencing epoch(旧主写被存储拒绝、审计链节记录 epoch)、接管复用 `recover()` 语义、仲裁不可达时写 fail closed/读降级、不做分布式事务与自动迁移;威胁模型与五条开放问题 |
 | 2026-11-20 | **闸门 1 完成**:署名者确认 §10.4 四条声明(BCP 78 授权、Simplified BSD、IETF Trust 处分、IPR 义务知悉);记录于 `drafts/submission/consent-record.md`,DCO 签名提交固化 |
 | 2026-11-20 | **闸门 2 完成**:IPR 三问自查——个人无相关专利/申请、雇主组合与本领域无关、无已知未授权使用;**无披露义务**,结论与检索记录见 `drafts/submission/ipr-landscape.md` §1/§3 |
 | 2026-11-21 | **闸门 6 就绪**:两份 draft `<date>` 更新为实际上传日 2026-11-21;`--submission --compile` 38 checks 与全量复核通过,待署名者在 Datatracker 上传 |

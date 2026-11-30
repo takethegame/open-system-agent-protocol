@@ -311,7 +311,7 @@ JSON 报告在 runner 内直接对照 `report.schema.json` 校验，CI 增加了
 | 语义发现（embedding） | **设计提案 + 参考实现**:[`docs/semantic-discovery.md`](../docs/semantic-discovery.md)(DPIA、混合排序、本地索引;wire format 零变更)+ `impl/osap/semantic.py`(`SemanticIndex`,`embed` 注入,17 条测试)(2026-11-30) | 设计文档经维护者评审;隐私规则(DPIA §3.2 六条)规范化并入 §6.5 实现建议;`alpha` 部署默认与模型质量评估 |
 | 多用户共享会话 | **设计提案已完成**:[`docs/multi-user-sessions.md`](../docs/multi-user-sessions.md)(主体来自内核 UID、任务树主体不可变、代理执行逐任务同意、共享 = 显式发布;wire format 零变更);实现未开始 | 设计文档经维护者评审;`SubjectStamp`/`SharedSpace` 参考实现与测试;同意回执的 `subject` 绑定(wire 或规范化时处理) |
 | 厂商 SDK 适配器 | 开放问题 9 | 至少一个厂商表达兴趣 |
-| 多实例 Bus | 开放问题 14 | leader election 与审计分区设计 |
+| 多实例 Bus | **设计提案已完成**:[`docs/multi-instance-bus.md`](../docs/multi-instance-bus.md)(分区优先于复制、租约 + fencing epoch、接管复用 `recover()`、仲裁不可达的诚实取舍;审计分区路径 0.1 已实现);实现未开始 | 设计文档经维护者评审;`LeaseAuthority`/`FencingWriter` 参考实现;`bus.handover` 事件(wire 变更,规范化时定) |
 | 流式传输（§7.5 `stream.*`） | ✅ 已实现（0.2 第 2 批,2026-11-24）: `impl/osap/streams.py` `StreamRegistry`——按 `seq` 去重(首达为准)、乱序排序、缺口列表;close 时 complete 保留分片(即结果)、cancelled/error 释放资源;`Bus(streams=...)` 单向路由三种 `stream.*` 消息 | 与 `cancel` 的自动联动(任务取消时由调用方 close);持久化(流是运行时状态,进程死即消失) |
 | 事件订阅（§7.4 `event`/`event://`） | ✅ 已实现（0.2 第 3 批,2026-11-24）: `impl/osap/events.py` `EventBroker`——订阅需 `cap://os/events/subscribe`（注入 `authorize` 钩子,fail closed）、主题过滤（精确 + `/*` 通配）、**最多一次**投递（按事件 id 去重）、`origin` MUST、用户查看/撤销（幂等）;`Bus(events=...)` 单向路由 `event` 发布 | 跨进程 fan-out 与持久化（broker 是运行时状态）;投递保证升级策略 |
 | `describe` 详情查询（§7.2） | ✅ 已实现（0.2 第 1 项,2026-11-24）: `Registry.describe(agent/capability/record_id)` + `Bus(describe_service=..., clock=...)` 路由 `describe` 信封返回 `osap.describe/v1` 结果;可见性随 discover（仅 `discoverable`）、过期即排除 | `Registry.describe` 的调用方语义已定;WG 评审时把 `osap.describe/v1` 的字段写进 draft |

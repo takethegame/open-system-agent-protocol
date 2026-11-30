@@ -68,6 +68,7 @@ For a more detailed positioning and prior work, see [`docs/prior-art.md`](docs/p
 | [`docs/cross-device-trust.md`](docs/cross-device-trust.md) | Cross-device/cross-org trust-root 0.2/0.3 design proposal (device identity, pairing roots, P1 reuse; non-normative) |
 | [`docs/semantic-discovery.md`](docs/semantic-discovery.md) | Semantic discovery 0.2 design proposal (DPIA, hybrid ranking, local index; non-normative) |
 | [`docs/multi-user-sessions.md`](docs/multi-user-sessions.md) | Multi-user shared-session 0.2/0.3 design proposal (subject model, subject switching, data boundaries; non-normative) |
+| [`docs/multi-instance-bus.md`](docs/multi-instance-bus.md) | Multi-instance Bus 0.2/0.3 design proposal (partitioning, leases and fencing, handover; non-normative) |
 | [`docs/prior-art.en.md`](docs/prior-art.en.md) | Prior work, comparison matrix, possible novel points, and falsifiable claims |
 | [`docs/design-draft.en.md`](docs/design-draft.en.md) | Early design notes (non-normative; background and trade-offs retained) |
 | [`GOVERNANCE.en.md`](GOVERNANCE.en.md) | Versions, changes, roles, security disclosure, external standards liaison |
