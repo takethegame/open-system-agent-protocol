@@ -309,7 +309,7 @@ JSON 报告在 runner 内直接对照 `report.schema.json` 校验，CI 增加了
 | P1 Opaque Bus（HPKE） | **设计提案 + 实现 + 规范化**:设计文档 + `opaque.py`(RFC 9180 A.1.1 向量逐字节验证、套件协商)+ `Bus` 接线 + `P1KeyRing` 按套件 FS 轮换;`standard.md` §3.6 已升级为 P1 规范文字(2026-11-27,中英同步);§15 开放问题 11 已关闭 | 外部密码学评审;welcome/RFS 密钥发现落地到多进程;P1 一致性用例扩展到 AES-256 套件的互操作 |
 | 跨设备 / 跨组织信任根 | **设计提案已完成**:[`docs/cross-device-trust.md`](../docs/cross-device-trust.md)(设备身份 `did:key`、三类信任根、P1 复用为 MUST、凭证/撤销/数据边界语义);实现未开始 | 设计文档经维护者评审 + WG/外部评审对齐说明;配对记录/跨设备同意的 wire format;`DeviceKeyPair`/`PairingRecord` 参考实现与安全评审 |
 | 语义发现（embedding） | **设计提案 + 参考实现**:[`docs/semantic-discovery.md`](../docs/semantic-discovery.md)(DPIA、混合排序、本地索引;wire format 零变更)+ `impl/osap/semantic.py`(`SemanticIndex`,`embed` 注入,17 条测试)(2026-11-30) | 设计文档经维护者评审;隐私规则(DPIA §3.2 六条)规范化并入 §6.5 实现建议;`alpha` 部署默认与模型质量评估 |
-| 多用户共享会话 | 开放问题 4 | 主体切换与数据边界模型 |
+| 多用户共享会话 | **设计提案已完成**:[`docs/multi-user-sessions.md`](../docs/multi-user-sessions.md)(主体来自内核 UID、任务树主体不可变、代理执行逐任务同意、共享 = 显式发布;wire format 零变更);实现未开始 | 设计文档经维护者评审;`SubjectStamp`/`SharedSpace` 参考实现与测试;同意回执的 `subject` 绑定(wire 或规范化时处理) |
 | 厂商 SDK 适配器 | 开放问题 9 | 至少一个厂商表达兴趣 |
 | 多实例 Bus | 开放问题 14 | leader election 与审计分区设计 |
 | 流式传输（§7.5 `stream.*`） | ✅ 已实现（0.2 第 2 批,2026-11-24）: `impl/osap/streams.py` `StreamRegistry`——按 `seq` 去重(首达为准)、乱序排序、缺口列表;close 时 complete 保留分片(即结果)、cancelled/error 释放资源;`Bus(streams=...)` 单向路由三种 `stream.*` 消息 | 与 `cancel` 的自动联动(任务取消时由调用方 close);持久化(流是运行时状态,进程死即消失) |

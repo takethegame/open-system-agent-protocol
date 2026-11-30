@@ -67,6 +67,7 @@ OSAP 的目标不是“再发明一个 Agent 协议”，而是定义 **本地�
 | [`docs/p1-opaque-bus.md`](docs/p1-opaque-bus.md) | P1 Opaque Bus 0.2 设计提案(HPKE wire format、密钥发现、前向保密分析;非规范) |
 | [`docs/cross-device-trust.md`](docs/cross-device-trust.md) | 跨设备/跨组织信任根 0.2/0.3 设计提案(设备身份、配对信任根、P1 复用;非规范) |
 | [`docs/semantic-discovery.md`](docs/semantic-discovery.md) | 语义发现 0.2 设计提案(隐私影响评估、混合排序、本地索引;非规范) |
+| [`docs/multi-user-sessions.md`](docs/multi-user-sessions.md) | 多用户共享会话 0.2/0.3 设计提案(主体模型、主体切换、数据边界;非规范) |
 | [`docs/prior-art.md`](docs/prior-art.md) | 先行工作、对比矩阵、可能的新颖点与可证伪主张 |
 | [`docs/design-draft.md`](docs/design-draft.md) | 早期设计说明（非规范性，保留背景与取舍） |
 | [`GOVERNANCE.md`](GOVERNANCE.md) | 版本、变更、角色、安全披露、外部标准联络 |
