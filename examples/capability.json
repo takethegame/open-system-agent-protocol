@@ -6,15 +6,27 @@
   "audience": "agent://com.example.calendar/agent#9c",
   "task_id": "task_01J9Z6Q3V8N2K4M7P1R5T0WXAB",
   "root_task_id": "task_01J9Z6Q3V8N2K4M7P1R5T0WXAA",
-  "actions": ["propose"],
-  "resources": ["calendar:primary"],
+  "actions": [
+    "propose"
+  ],
+  "resources": [
+    "calendar:primary"
+  ],
   "constraints": {
-    "time_window": ["2026-11-10T00:00:00Z", "2026-11-17T00:00:00Z"],
+    "time_window": [
+      "2026-11-10T00:00:00Z",
+      "2026-11-17T00:00:00Z"
+    ],
     "max_uses": 5,
     "rate": "5/min",
     "max_depth": 2,
-    "max_budget": { "wall_ms": 5000, "tool_calls": 2 },
-    "can_delegate": true
+    "max_budget": {
+      "wall_ms": 5000,
+      "tool_calls": 2
+    },
+    "can_delegate": true,
+    "max_in_flight": 2,
+    "max_parallel": 4
   },
   "iat": 1794305685,
   "nbf": 1794305685,

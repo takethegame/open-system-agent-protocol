@@ -458,7 +458,9 @@ Bus 返回 `welcome`，包含 `session_id`、特性开关、限制与 Bus 公钥
     "max_uses": 5,
     "rate": "5/min",
     "max_depth": 2,
-    "max_budget": { "wall_ms": 5000, "tool_calls": 2 }
+    "max_budget": { "wall_ms": 5000, "tool_calls": 2 },
+    "max_in_flight": 2,
+    "max_parallel": 4
   },
   "iat": 1794305685,
   "nbf": 1794305685,
@@ -501,14 +503,14 @@ Bus 返回 `welcome`，包含 `session_id`、特性开关、限制与 Bus 公钥
 2. `actions` ⊆ 父 `actions`；
 3. `resources` ⊆ 父 `resources`；
 4. `exp` ≤ 父 `exp`，`nbf` ≥ 父 `nbf`；
-5. `max_uses` ≤ 父 `max_uses`；
+5. `max_uses` ≤ 父 `max_uses`；`max_in_flight` ≤ 父 `max_in_flight`（父未声明时子 MUST NOT 自行声明——并发额度只能收窄、不能凭空出现）；`max_parallel` 同理；
 6. `rate` 不宽于父 `rate`；
 7. `max_budget` 每个维度 ≤ 父预算；
 8. `depth` = 父 `depth` + 1，且 ≤ `max_depth`；
 9. `consent_receipt_id` 仍然有效；
 10. 父能力允许委派（`can_delegate=true`）。
 
-任一条件不满足，CA MUST 拒绝签发。Bus MUST 对无状态可判定的绑定/衰减条件（`audience`、`subject`、`task_id`、`depth`）拒绝路由；撤销、`max_uses`、同意回执与预算等有状态条件由接收方在执行前拒绝。
+任一条件不满足，CA MUST 拒绝签发。Bus MUST 对无状态可判定的绑定/衰减条件（`audience`、`subject`、`task_id`、`depth`）拒绝路由；撤销、`max_uses`、同意回执、预算与并发额度（`max_in_flight`/`max_parallel`，接收方按 token 计在途/并行数）等有状态条件由接收方在执行前拒绝；未知约束字段 MUST 拒绝（schema 白名单，fail closed）——忽略一个限制性约束等于重开签发方关上的门。
 
 ### 5.4 Binding
 

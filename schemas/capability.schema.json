@@ -21,24 +21,51 @@
     "proof"
   ],
   "properties": {
-    "osap_cap": { "type": "string", "pattern": "^0\\.[0-9]+$" },
-    "cap_id": { "type": "string", "minLength": 1 },
-    "issuer": { "type": "string", "pattern": "^(user|agent|system)://" },
-    "subject": { "type": "string", "pattern": "^agent://" },
-    "audience": { "type": "string", "pattern": "^agent://" },
-    "task_id": { "type": "string", "minLength": 1 },
-    "root_task_id": { "type": "string", "minLength": 1 },
+    "osap_cap": {
+      "type": "string",
+      "pattern": "^0\\.[0-9]+$"
+    },
+    "cap_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "issuer": {
+      "type": "string",
+      "pattern": "^(user|agent|system)://"
+    },
+    "subject": {
+      "type": "string",
+      "pattern": "^agent://"
+    },
+    "audience": {
+      "type": "string",
+      "pattern": "^agent://"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "root_task_id": {
+      "type": "string",
+      "minLength": 1
+    },
     "actions": {
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "type": "string", "minLength": 1 }
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "resources": {
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "type": "string", "minLength": 1 }
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "constraints": {
       "type": "object",
@@ -48,54 +75,143 @@
           "type": "array",
           "minItems": 2,
           "maxItems": 2,
-          "items": { "type": "string", "format": "date-time" }
+          "items": {
+            "type": "string",
+            "format": "date-time"
+          }
         },
-        "max_uses": { "type": "integer", "minimum": 1 },
-        "rate": { "type": "string", "minLength": 1 },
-        "max_depth": { "type": "integer", "minimum": 0 },
+        "max_uses": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "max_depth": {
+          "type": "integer",
+          "minimum": 0
+        },
         "max_budget": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "wall_ms": { "type": "integer", "minimum": 0 },
-            "tool_calls": { "type": "integer", "minimum": 0 },
-            "tokens": { "type": "integer", "minimum": 0 },
+            "wall_ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "tool_calls": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
             "money": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
-                "currency": { "type": "string", "minLength": 3, "maxLength": 3 },
-                "amount": { "type": "number", "minimum": 0 }
+                "currency": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                },
+                "amount": {
+                  "type": "number",
+                  "minimum": 0
+                }
               }
             }
           }
         },
-        "session_id": { "type": "string", "minLength": 1 },
-        "can_delegate": { "type": "boolean" }
+        "session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "can_delegate": {
+          "type": "boolean"
+        },
+        "max_in_flight": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_parallel": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
-    "iat": { "type": "integer", "minimum": 0 },
-    "nbf": { "type": "integer", "minimum": 0 },
-    "exp": { "type": "integer", "minimum": 0 },
-    "parent_cap_id": { "type": "string", "minLength": 1 },
-    "depth": { "type": "integer", "minimum": 0 },
-    "consent_receipt_id": { "type": "string", "minLength": 1 },
+    "iat": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "nbf": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "exp": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "parent_cap_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "depth": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "consent_receipt_id": {
+      "type": "string",
+      "minLength": 1
+    },
     "proof": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["alg", "kid", "sig"],
+      "required": [
+        "alg",
+        "kid",
+        "sig"
+      ],
       "properties": {
-        "alg": { "type": "string", "enum": ["EdDSA"] },
-        "kid": { "type": "string", "minLength": 1 },
-        "sig": { "type": "string", "minLength": 1 }
+        "alg": {
+          "type": "string",
+          "enum": [
+            "EdDSA"
+          ]
+        },
+        "kid": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sig": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
-    "extensions": { "type": "object" }
+    "extensions": {
+      "type": "object"
+    }
   },
   "allOf": [
     {
-      "if": { "properties": { "depth": { "minimum": 1 } }, "required": ["depth"] },
-      "then": { "required": ["parent_cap_id"] }
+      "if": {
+        "properties": {
+          "depth": {
+            "minimum": 1
+          }
+        },
+        "required": [
+          "depth"
+        ]
+      },
+      "then": {
+        "required": [
+          "parent_cap_id"
+        ]
+      }
     }
   ]
 }

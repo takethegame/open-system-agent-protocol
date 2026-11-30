@@ -97,6 +97,29 @@ class AttenuationTests(unittest.TestCase):
     def test_lowering_max_uses_is_accepted(self):
         capability.attenuate(parent(), child(max_uses=1))
 
+    def test_raising_max_in_flight_is_rejected(self):
+        self.assert_rejected(child(max_in_flight=5), "constraints.max_in_flight")
+
+    def test_dropping_max_in_flight_is_rejected(self):
+        requested = child()
+        del requested["constraints"]["max_in_flight"]  # "drop" = no longer declared
+        with self.assertRaises(OsapError) as caught:
+            capability.attenuate(parent(), requested)
+        self.assertEqual(caught.exception.code, "CAPABILITY_ATTENUATION_INVALID")
+
+    def test_narrowing_max_in_flight_is_accepted(self):
+        narrowed = capability.attenuate(parent(), child(max_in_flight=1))
+        self.assertEqual(narrowed["constraints"]["max_in_flight"], 1)
+
+    def test_inventing_a_quota_the_parent_never_declared_is_rejected(self):
+        undeclared = parent()
+        del undeclared["constraints"]["max_in_flight"]
+        with self.assertRaises(OsapError) as caught:
+            capability.attenuate(undeclared, child(max_in_flight=1))
+        self.assertEqual(caught.exception.code, "CAPABILITY_ATTENUATION_INVALID")
+        self.assertIn("constraints.max_in_flight", caught.exception.details["violations"])
+
+
     def test_faster_rate_is_rejected(self):
         self.assert_rejected(child(rate="10/min"), "constraints.rate")
 

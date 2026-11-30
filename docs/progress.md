@@ -49,7 +49,7 @@
 | 一致性用例 | 68 / 68 |
 | 校验与基准工具 | 6 |
 | Markdown 文件 | 42 |
-| 参考实现 | 27 个模块 + 适配器（10797 行）+ 897 个单元测试 + 76 条一致性用例（72 pass） |
+| 参考实现 | 27 个模块 + 适配器（10808 行）+ 901 个单元测试 + 77 条一致性用例（73 pass） |
 | 形式化模型 | 4 个 TLA+ 模块 + 6 个配置 + `check.sh`（479 行） |
 | 端到端演示 | `demo/run_demo.py`（672 行，含崩溃恢复第 7 节）+ 演示说明 |
 | 中英平行文档 | 9 对 |
@@ -1898,6 +1898,7 @@ python3 tools/check_docs.py
 | 2026-11-30 | **多用户共享会话设计提案**:新建 `docs/multi-user-sessions.md`(非规范性 0.2/0.3 提案,开放问题 4)——主体身份来自内核 UID(信封零变更)、任务树主体创建时绑定且不可变、代理执行(`on_behalf_of`)逐任务同意可撤销、共享 = 显式发布(对象发布/撤销,黑板与同意不共享)、执行点全部复用 0.1 既有钩子(`authorize_cross_user`/per-user 审计分区)、威胁模型与五条开放问题 |
 | 2026-11-30 | **多实例 Bus 设计提案**:新建 `docs/multi-instance-bus.md`(非规范性 0.2/0.3 提案,开放问题 14)——分区优先于复制(任务按 `task_id`、审计按 `user`——分区路径 0.1 已实现)、租约 + fencing epoch(旧主写被存储拒绝、审计链节记录 epoch)、接管复用 `recover()` 语义、仲裁不可达时写 fail closed/读降级、不做分布式事务与自动迁移;威胁模型与五条开放问题 |
 | 2026-11-30 | **`inference.metered` 记账事件上游化**(修订提案 B;ai-os 仓库成文后评审通过):`audit-event.schema.json` 增类型与 `model`/`tokens_in`/`tokens_out`/`duration_ms`(MUST)/`cost`/`consent_receipt_id`(云端路由 MUST 链接);白名单拒载荷内容;`standard.md`/`.en.md` §10.5 规范化(事后记录不碰 AI8;聚合是派生数据不进链);示例链 ×2 + C7-09/C7-10 用例(76 例 72 pass)+ 5 条单元测试,累计 897 tests |
+| 2026-11-30 | **修订 A 上游化(并发额度)**:token 约束词表新增 `max_in_flight`/`max_parallel`(schema 白名单 fail closed);衰减单调(子 ≤ 父)+ **父未声明时子声明即衰减失败**(并发额度只能收窄不能凭空出现);§5.2/§5.3 规范化(中英;执行点二分不变——有状态条件接收方强制;未知约束字段 fail closed 判例);C3-13 用例(77 例 73 pass);4 条新测试,累计 901 tests;报告重发 |
 | 2026-11-20 | **闸门 1 完成**:署名者确认 §10.4 四条声明(BCP 78 授权、Simplified BSD、IETF Trust 处分、IPR 义务知悉);记录于 `drafts/submission/consent-record.md`,DCO 签名提交固化 |
 | 2026-11-20 | **闸门 2 完成**:IPR 三问自查——个人无相关专利/申请、雇主组合与本领域无关、无已知未授权使用;**无披露义务**,结论与检索记录见 `drafts/submission/ipr-landscape.md` §1/§3 |
 | 2026-11-21 | **闸门 6 就绪**:两份 draft `<date>` 更新为实际上传日 2026-11-21;`--submission --compile` 38 checks 与全量复核通过,待署名者在 Datatracker 上传 |

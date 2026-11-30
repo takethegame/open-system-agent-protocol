@@ -106,6 +106,17 @@ def attenuation_violations(parent: dict, child: dict) -> list[str]:
     if parent_uses is not None and (child_uses is None or child_uses > parent_uses):
         violations.append("constraints.max_uses")
 
+    # Concurrency quotas (§5.3, revision A): monotone like max_uses, and a
+    # child must never INVENT a quota the parent never declared.
+    for field in ("max_in_flight", "max_parallel"):
+        parent_value = parent_limits.get(field)
+        child_value = child_limits.get(field)
+        if parent_value is not None:
+            if child_value is None or child_value > parent_value:
+                violations.append(f"constraints.{field}")
+        elif child_value is not None:
+            violations.append(f"constraints.{field}")
+
     parent_rate = parent_limits.get("rate")
     child_rate = child_limits.get("rate")
     if parent_rate is not None:

@@ -9,9 +9,15 @@
       "operation": "use",
       "input": {
         "ref": "../../examples/capability.json",
-        "context": ["../../examples/request.json"],
+        "context": [
+          "../../examples/request.json"
+        ],
         "mutations": [
-          { "op": "replace", "path": "/audience", "value": "agent://com.example.notes/agent#77" }
+          {
+            "op": "replace",
+            "path": "/audience",
+            "value": "agent://com.example.notes/agent#77"
+          }
         ]
       },
       "expect": {
@@ -27,9 +33,15 @@
       "operation": "use",
       "input": {
         "ref": "../../examples/capability.json",
-        "context": ["../../examples/request.json"],
+        "context": [
+          "../../examples/request.json"
+        ],
         "mutations": [
-          { "op": "replace", "path": "/task_id", "value": "task_01J9Z6Q3V8N2K4M7P1R5T0WXZZ" }
+          {
+            "op": "replace",
+            "path": "/task_id",
+            "value": "task_01J9Z6Q3V8N2K4M7P1R5T0WXZZ"
+          }
         ]
       },
       "expect": {
@@ -45,9 +57,15 @@
       "operation": "use",
       "input": {
         "ref": "../../examples/capability.json",
-        "context": ["../../examples/request.json"],
+        "context": [
+          "../../examples/request.json"
+        ],
         "mutations": [
-          { "op": "replace", "path": "/subject", "value": "agent://com.example.notes/agent#77" }
+          {
+            "op": "replace",
+            "path": "/subject",
+            "value": "agent://com.example.notes/agent#77"
+          }
         ]
       },
       "expect": {
@@ -63,9 +81,18 @@
       "operation": "attenuate",
       "input": {
         "ref": "../../examples/capability.json",
-        "context": ["../../examples/capability.json"],
+        "context": [
+          "../../examples/capability.json"
+        ],
         "mutations": [
-          { "op": "replace", "path": "/actions", "value": ["propose", "create"] }
+          {
+            "op": "replace",
+            "path": "/actions",
+            "value": [
+              "propose",
+              "create"
+            ]
+          }
         ]
       },
       "expect": {
@@ -81,9 +108,18 @@
       "operation": "attenuate",
       "input": {
         "ref": "../../examples/capability.json",
-        "context": ["../../examples/capability.json"],
+        "context": [
+          "../../examples/capability.json"
+        ],
         "mutations": [
-          { "op": "replace", "path": "/resources", "value": ["calendar:primary", "calendar:work"] }
+          {
+            "op": "replace",
+            "path": "/resources",
+            "value": [
+              "calendar:primary",
+              "calendar:work"
+            ]
+          }
         ]
       },
       "expect": {
@@ -99,9 +135,15 @@
       "operation": "attenuate",
       "input": {
         "ref": "../../examples/capability.json",
-        "context": ["../../examples/capability.json"],
+        "context": [
+          "../../examples/capability.json"
+        ],
         "mutations": [
-          { "op": "replace", "path": "/exp", "value": 1794312885 }
+          {
+            "op": "replace",
+            "path": "/exp",
+            "value": 1794312885
+          }
         ]
       },
       "expect": {
@@ -117,9 +159,15 @@
       "operation": "attenuate",
       "input": {
         "ref": "../../examples/capability.json",
-        "context": ["../../examples/capability.json"],
+        "context": [
+          "../../examples/capability.json"
+        ],
         "mutations": [
-          { "op": "replace", "path": "/depth", "value": 3 }
+          {
+            "op": "replace",
+            "path": "/depth",
+            "value": 3
+          }
         ]
       },
       "expect": {
@@ -136,16 +184,22 @@
       "operation": "use",
       "input": {
         "ref": "../../examples/capability.json",
-        "context": ["../../examples/request.json"],
+        "context": [
+          "../../examples/request.json"
+        ],
         "params": {
-          "revoked_cap_ids": ["cap_01J9Z6Q3V8N2K4M7P1R5T0WXAA"]
+          "revoked_cap_ids": [
+            "cap_01J9Z6Q3V8N2K4M7P1R5T0WXAA"
+          ]
         }
       },
       "expect": {
         "outcome": "reject",
         "error": "CAPABILITY_REVOKED"
       },
-      "audit": ["capability.revoked"]
+      "audit": [
+        "capability.revoked"
+      ]
     },
     {
       "id": "C3-09",
@@ -155,11 +209,18 @@
       "operation": "use",
       "input": {
         "ref": "../../examples/capability.json",
-        "context": ["../../examples/request.json"],
-        "mutations": [
-          { "op": "remove", "path": "/consent_receipt_id" }
+        "context": [
+          "../../examples/request.json"
         ],
-        "params": { "risk": "L3" }
+        "mutations": [
+          {
+            "op": "remove",
+            "path": "/consent_receipt_id"
+          }
+        ],
+        "params": {
+          "risk": "L3"
+        }
       },
       "expect": {
         "outcome": "reject",
@@ -174,9 +235,16 @@
       "operation": "use",
       "input": {
         "ref": "../../examples/consent-receipt.json",
-        "context": ["../../examples/capability.json", "../../examples/request.json"],
+        "context": [
+          "../../examples/capability.json",
+          "../../examples/request.json"
+        ],
         "mutations": [
-          { "op": "replace", "path": "/constraints/expires_at", "value": "2026-11-10T09:00:00Z" }
+          {
+            "op": "replace",
+            "path": "/constraints/expires_at",
+            "value": "2026-11-10T09:00:00Z"
+          }
         ]
       },
       "expect": {
@@ -192,9 +260,18 @@
       "operation": "use",
       "input": {
         "ref": "../../examples/consent-receipt.json",
-        "context": ["../../examples/capability.json", "../../examples/request.json"],
+        "context": [
+          "../../examples/capability.json",
+          "../../examples/request.json"
+        ],
         "mutations": [
-          { "op": "replace", "path": "/actions", "value": ["read"] }
+          {
+            "op": "replace",
+            "path": "/actions",
+            "value": [
+              "read"
+            ]
+          }
         ]
       },
       "expect": {
@@ -210,15 +287,47 @@
       "operation": "use",
       "input": {
         "ref": "../../examples/consent-receipt.json",
-        "context": ["../../examples/capability.json", "../../examples/request.json"],
+        "context": [
+          "../../examples/capability.json",
+          "../../examples/request.json"
+        ],
         "mutations": [
-          { "op": "replace", "path": "/audience", "value": "agent://com.example.notes/agent#77" }
+          {
+            "op": "replace",
+            "path": "/audience",
+            "value": "agent://com.example.notes/agent#77"
+          }
         ]
       },
       "expect": {
         "outcome": "reject",
         "error": "POLICY_CONSENT_SCOPE_MISMATCH"
       }
+    },
+    {
+      "id": "C3-13",
+      "level": "C3",
+      "title": "inventing a concurrency quota the parent never declared is rejected",
+      "mode": "automated",
+      "operation": "attenuate",
+      "input": {
+        "ref": "../../examples/capability.json",
+        "context": [
+          "../../examples/capability.json"
+        ],
+        "mutations": [
+          {
+            "op": "add",
+            "path": "/constraints/max_in_flight",
+            "value": 5
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "CAPABILITY_ATTENUATION_INVALID"
+      },
+      "notes": "The parent token carries no max_in_flight; a child declaring one widens nothing that exists — concurrency quotas can only narrow, never appear from nothing (standard.md §5.3, revision A)."
     }
   ]
 }

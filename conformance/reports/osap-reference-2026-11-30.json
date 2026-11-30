@@ -1,6 +1,6 @@
 {
   "osap": "0.1",
-  "generated_at": "2026-11-30T08:27:09+00:00",
+  "generated_at": "2026-11-30T10:00:40+00:00",
   "cases": [
     {
       "id": "C0-01",
@@ -613,6 +613,24 @@
       "actual": {
         "outcome": "reject",
         "error": "POLICY_CONSENT_SCOPE_MISMATCH",
+        "state": {
+          "retryable": false,
+          "standard_code": true
+        }
+      },
+      "reason": "matched"
+    },
+    {
+      "id": "C3-13",
+      "level": "C3",
+      "expected": {
+        "outcome": "reject",
+        "error": "CAPABILITY_ATTENUATION_INVALID"
+      },
+      "status": "pass",
+      "actual": {
+        "outcome": "reject",
+        "error": "CAPABILITY_ATTENUATION_INVALID",
         "state": {
           "retryable": false,
           "standard_code": true
@@ -1671,8 +1689,8 @@
     }
   ],
   "summary": {
-    "total": 76,
-    "pass": 72,
+    "total": 77,
+    "pass": 73,
     "fail": 0,
     "skip": 4
   }

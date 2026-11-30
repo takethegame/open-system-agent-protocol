@@ -159,6 +159,7 @@ python3 tools/conformance_run.py --impl path/to/adapter.py --format md
 | C3-10 | 回执过期 | `POLICY_CONSENT_EXPIRED` |
 | C3-11 | 回执范围不足 | `POLICY_CONSENT_SCOPE_MISMATCH` |
 | C3-12 | 回执 `audience` 与接收方不一致 | 拒绝，`POLICY_CONSENT_SCOPE_MISMATCH` |
+| C3-13 | 子能力凭空声明并发额度（父未声明 `max_in_flight`） | 拒绝，`CAPABILITY_ATTENUATION_INVALID`——并发额度只能收窄、不能凭空出现（§5.3 修订 A） |
 
 ### C4 — Collaboration
 

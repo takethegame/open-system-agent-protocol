@@ -460,7 +460,9 @@ A capability token MUST be a signed object containing at least:
     "max_uses": 5,
     "rate": "5/min",
     "max_depth": 2,
-    "max_budget": { "wall_ms": 5000, "tool_calls": 2 }
+    "max_budget": { "wall_ms": 5000, "tool_calls": 2 },
+    "max_in_flight": 2,
+    "max_parallel": 4
   },
   "iat": 1794305685,
   "nbf": 1794305685,
@@ -503,14 +505,14 @@ A child capability MUST satisfy all of the following conditions:
 2. `actions` ⊆ parent `actions`;
 3. `resources` ⊆ parent `resources`;
 4. `exp` ≤ parent `exp`, `nbf` ≥ parent `nbf`;
-5. `max_uses` ≤ parent `max_uses`;
+5. `max_uses` ≤ the parent's `max_uses`; `max_in_flight` ≤ the parent's `max_in_flight` (when the parent declares none, the child MUST NOT declare one — concurrency quotas can only narrow, never appear from nothing); the same for `max_parallel`;
 6. `rate` is not broader than parent `rate`;
 7. each dimension of `max_budget` ≤ the parent budget;
 8. `depth` = parent `depth` + 1, and ≤ `max_depth`;
 9. `consent_receipt_id` is still valid;
 10. the parent capability permits delegation (`can_delegate=true`).
 
-If any condition is not satisfied, the CA MUST refuse to issue. The Bus MUST refuse routing for binding/attenuation conditions that are statelessly decidable (`audience`, `subject`, `task_id`, `depth`); stateful conditions such as revocation, `max_uses`, consent receipts, and budget are refused by the recipient before execution.
+If any condition is not satisfied, the CA MUST refuse to issue. The Bus MUST refuse routing for binding/attenuation conditions that are statelessly decidable (`audience`, `subject`, `task_id`, `depth`); stateful conditions such as revocation, `max_uses`, consent receipts, budget, and the concurrency quotas (`max_in_flight`/`max_parallel`, counted per token by the recipient) are refused by the recipient before execution; unknown constraint fields MUST be rejected (schema whitelist, fail closed) — ignoring a restrictive constraint reopens a door the issuer closed.
 
 ### 5.4 Binding
 
