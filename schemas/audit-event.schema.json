@@ -4,13 +4,36 @@
   "title": "OSAP Audit Event",
   "type": "object",
   "additionalProperties": false,
-  "required": ["audit_id", "trace_id", "actor", "action", "target", "decision", "ts", "prev_hash", "hash"],
+  "required": [
+    "audit_id",
+    "trace_id",
+    "actor",
+    "action",
+    "target",
+    "decision",
+    "ts",
+    "prev_hash",
+    "hash"
+  ],
   "properties": {
-    "audit_id": { "type": "string", "minLength": 1 },
-    "trace_id": { "type": "string", "minLength": 1 },
-    "task_id": { "type": "string" },
-    "session_id": { "type": "string" },
-    "actor": { "type": "string", "pattern": "^(agent|user|system)://" },
+    "audit_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "trace_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": "string"
+    },
+    "session_id": {
+      "type": "string"
+    },
+    "actor": {
+      "type": "string",
+      "pattern": "^(agent|user|system)://"
+    },
     "action": {
       "type": "string",
       "enum": [
@@ -40,39 +63,186 @@
         "effect.executed",
         "effect.reconciled",
         "egress.blocked",
-        "error"
+        "error",
+        "inference.metered"
       ]
     },
-    "phase": { "type": "string", "enum": ["intent", "outcome"] },
-    "target": { "type": "string", "minLength": 1 },
-    "decision": { "type": "string", "enum": ["allow", "deny", "allow_with_logging", "require_consent"] },
-    "policy": { "type": "string" },
-    "consent_receipt_id": { "type": "string" },
-    "intent_ref": { "type": "string" },
+    "phase": {
+      "type": "string",
+      "enum": [
+        "intent",
+        "outcome"
+      ]
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "allow",
+        "deny",
+        "allow_with_logging",
+        "require_consent"
+      ]
+    },
+    "policy": {
+      "type": "string"
+    },
+    "consent_receipt_id": {
+      "type": "string"
+    },
+    "intent_ref": {
+      "type": "string"
+    },
     "context_refs": {
       "type": "array",
-      "items": { "type": "string", "minLength": 1 }
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
-    "ts": { "type": "string", "format": "date-time" },
-    "prev_hash": { "type": "string", "minLength": 1 },
-    "hash": { "type": "string", "minLength": 1 },
-    "extensions": { "type": "object" }
+    "ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "prev_hash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "extensions": {
+      "type": "object"
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tokens_in": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tokens_out": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "amount"
+      ],
+      "properties": {
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount": {
+          "type": [
+            "string",
+            "number"
+          ]
+        }
+      }
+    }
   },
   "allOf": [
     {
-      "if": { "properties": { "action": { "const": "effect.intent" } }, "required": ["action"] },
-      "then": { "required": ["phase"], "properties": { "phase": { "const": "intent" } } }
-    },
-    {
-      "if": { "properties": { "action": { "const": "effect.executed" } }, "required": ["action"] },
-      "then": { "required": ["phase"], "properties": { "phase": { "const": "outcome" } } }
+      "if": {
+        "properties": {
+          "action": {
+            "const": "effect.intent"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "then": {
+        "required": [
+          "phase"
+        ],
+        "properties": {
+          "phase": {
+            "const": "intent"
+          }
+        }
+      }
     },
     {
       "if": {
-        "properties": { "action": { "not": { "enum": ["effect.intent", "effect.executed"] } } },
-        "required": ["action"]
+        "properties": {
+          "action": {
+            "const": "effect.executed"
+          }
+        },
+        "required": [
+          "action"
+        ]
       },
-      "then": { "not": { "required": ["phase"] } }
+      "then": {
+        "required": [
+          "phase"
+        ],
+        "properties": {
+          "phase": {
+            "const": "outcome"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "not": {
+              "enum": [
+                "effect.intent",
+                "effect.executed"
+              ]
+            }
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "phase"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "inference.metered"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "then": {
+        "required": [
+          "model",
+          "tokens_in",
+          "tokens_out",
+          "duration_ms"
+        ]
+      }
     }
   ]
 }

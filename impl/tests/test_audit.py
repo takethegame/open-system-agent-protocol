@@ -97,6 +97,69 @@ class VerifyTests(unittest.TestCase):
         self.assertFalse(error.standard)
 
 
+class MeteringEventTests(unittest.TestCase):
+    """`inference.metered` (standard.md §10.5): counts only, post-hoc, derived aggregation."""
+
+    def metered(self, **overrides) -> dict:
+        event = {
+            "task_id": "task_m1",
+            "actor": "agent://com.example.calendar/agent#9c",
+            "action": "inference.metered",
+            "target": "local/qwen-4b",
+            "decision": "allow",
+            "model": "local/qwen-4b",
+            "tokens_in": 1234,
+            "tokens_out": 567,
+            "duration_ms": 890,
+        }
+        event.update(overrides)
+        return event
+
+    def test_metered_event_chains_and_verifies(self):
+        ledger = audit.AuditLedger(trace_id="trace_m1")
+        first = ledger.append(self.metered())
+        second = ledger.append(self.metered(target="cloud/frontier-x", model="cloud/frontier-x",
+                                            tokens_in=221, tokens_out=89, duration_ms=1400,
+                                            cost={"unit": "usd-microunits", "amount": "1400"},
+                                            consent_receipt_id="cr_consent"))
+        self.assertEqual(len(ledger.events), 2)
+        self.assertNotEqual(first["hash"], second["hash"])
+        self.assertTrue(audit.verify_chain({"trace_id": "trace_m1", "events": ledger.events}))
+
+    def test_metered_event_requires_the_count_fields(self):
+        ledger = audit.AuditLedger(trace_id="trace_m2")
+        for missing in ("model", "tokens_in", "tokens_out", "duration_ms"):
+            event = self.metered()
+            del event[missing]
+            with self.assertRaises(OsapError) as caught:
+                ledger.append(event)
+            self.assertEqual(caught.exception.code, "SCHEMA_INVALID")
+
+    def test_metered_event_cannot_carry_payload_content(self):
+        ledger = audit.AuditLedger(trace_id="trace_m3")
+        with self.assertRaises(OsapError) as caught:
+            ledger.append(self.metered(prompt="为一次会议找空闲时间…"))
+        self.assertEqual(caught.exception.code, "SCHEMA_INVALID")
+
+    def test_metered_event_never_carries_phase(self):
+        ledger = audit.AuditLedger(trace_id="trace_m4")
+        with self.assertRaises(OsapError) as caught:
+            ledger.append(self.metered(phase="intent"))
+        self.assertEqual(caught.exception.code, "SCHEMA_INVALID")
+
+    def test_metering_aggregation_is_rebuildable_from_the_chain(self):
+        ledger = audit.AuditLedger(trace_id="trace_m5")
+        ledger.append(self.metered())
+        ledger.append(self.metered(model="cloud/frontier-x", target="cloud/frontier-x",
+                                   tokens_in=221, tokens_out=89, duration_ms=1400))
+        metered = [e for e in ledger.events if e["action"] == "inference.metered"]
+        self.assertEqual(len(metered), 2)
+        self.assertEqual(sum(e["tokens_in"] for e in metered), 1455)
+        self.assertEqual(sum(e["tokens_out"] for e in metered), 656)
+        # the aggregation lives outside the chain — events carry counts only
+        self.assertFalse(any("aggregates" in e or "totals" in e for e in ledger.events))
+
+
 class LedgerTests(unittest.TestCase):
     def ledger(self) -> audit.AuditLedger:
         return audit.AuditLedger(trace_id=TRACE, clock=clock)

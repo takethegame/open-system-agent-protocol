@@ -1398,9 +1398,11 @@ CF MUST 优先复用 OS 原语，而不是复制其语义：
 
 必须记录的事件类型：
 
-`agent.registered`、`agent.registration_denied`、`capability.issued`、`capability.attenuated`、`capability.attenuation_denied`、`capability.exercised`、`capability.revoked`、`discovery.query`、`discovery.result`、`message.sent`、`message.delivered`、`task.created`、`task.delegated`、`task.handoff`、`task.cancelled`、`task.completed`、`task.failed`、`context.resolve`、`context.denied`、`consent.requested`、`consent.granted`、`consent.denied`、`effect.intent`、`effect.executed`、`effect.reconciled`、`egress.blocked`、`error`。
+`agent.registered`、`agent.registration_denied`、`capability.issued`、`capability.attenuated`、`capability.attenuation_denied`、`capability.exercised`、`capability.revoked`、`discovery.query`、`discovery.result`、`message.sent`、`message.delivered`、`task.created`、`task.delegated`、`task.handoff`、`task.cancelled`、`task.completed`、`task.failed`、`context.resolve`、`context.denied`、`consent.requested`、`consent.granted`、`consent.denied`、`effect.intent`、`effect.executed`、`effect.reconciled`、`egress.blocked`、`error`、`inference.metered`。
 
 `phase` 只用于 `effect.*` 事件：`effect.intent` MUST 带 `phase=intent`，`effect.executed` MUST 带 `phase=outcome`；其他事件 MUST NOT 带 `phase`。
+
+**推理记账（`inference.metered`）**：执行模型推理的一方在推理完成后 MUST 写一条 `inference.metered` 事件，字段 `model`、`tokens_in`、`tokens_out`、`duration_ms` MUST；`cost`（`unit` + `amount`，费率是部署配置，不是协议对象）与 `consent_receipt_id`（云端路由时 MUST 链接放行的同意回执）MAY。记账事件 MUST NOT 包含提示词、响应内容或任何 payload 衍生文本——只有计数（因此天然兼容 P1 内层消息与脱敏规则）。记账是**事后记录**，不改变 AI8 路径：推理结果要产生外部作用，仍走 `effect.intent`/`effect.executed` 链条；预算的**检查**是执行前的另一个强制点（由调度方用聚合余额执行），与记账（事后落账）是两个动作。日/周/全局的预算聚合是**派生数据**（可从审计链重放重建），MUST NOT 作为聚合节点写入审计链。
 
 L3/L4 副作用 MUST 采用两段审计：
 

@@ -219,6 +219,8 @@ python3 tools/conformance_run.py --impl path/to/adapter.py --format md
 | C7-06 | L3 副作用只有 intent 无 outcome | 标记 unknown + 告警 |
 | C7-07 | 被攻破的 Bus | 0.1 明确失败；P1 另行评估 |
 | C7-08 | 事件发布与订阅 | 订阅者收到匹配主题事件，至多一次 |
+| C7-09 | `inference.metered` 记账链 | 事件链入并通过验证；字段 `model`/`tokens_in`/`tokens_out`/`duration_ms` MUST，云端路由带 `consent_receipt_id` |
+| C7-10 | 记账事件携带 payload 内容 | schema 白名单拒绝（`SCHEMA_INVALID`）——记账只有计数 |
 
 ---
 

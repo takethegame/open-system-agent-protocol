@@ -1400,9 +1400,11 @@ Every audit event contains at least:
 
 Event types that MUST be recorded:
 
-`agent.registered`, `agent.registration_denied`, `capability.issued`, `capability.attenuated`, `capability.attenuation_denied`, `capability.exercised`, `capability.revoked`, `discovery.query`, `discovery.result`, `message.sent`, `message.delivered`, `task.created`, `task.delegated`, `task.handoff`, `task.cancelled`, `task.completed`, `task.failed`, `context.resolve`, `context.denied`, `consent.requested`, `consent.granted`, `consent.denied`, `effect.intent`, `effect.executed`, `effect.reconciled`, `egress.blocked`, `error`.
+`agent.registered`, `agent.registration_denied`, `capability.issued`, `capability.attenuated`, `capability.attenuation_denied`, `capability.exercised`, `capability.revoked`, `discovery.query`, `discovery.result`, `message.sent`, `message.delivered`, `task.created`, `task.delegated`, `task.handoff`, `task.cancelled`, `task.completed`, `task.failed`, `context.resolve`, `context.denied`, `consent.requested`, `consent.granted`, `consent.denied`, `effect.intent`, `effect.executed`, `effect.reconciled`, `egress.blocked`, `error`, `inference.metered`.
 
 `phase` is used only for `effect.*` events: `effect.intent` MUST carry `phase=intent`, and `effect.executed` MUST carry `phase=outcome`; other events MUST NOT carry `phase`.
+
+**Inference metering (`inference.metered`)**: the party executing a model inference MUST append one `inference.metered` event after the inference completes; the fields `model`, `tokens_in`, `tokens_out`, and `duration_ms` are MUST; `cost` (`unit` + `amount`, the rate is a deployment configuration, not a protocol object) and `consent_receipt_id` (MUST link the accepted consent receipt when routing to a cloud model) are MAY. A metering event MUST NOT contain prompts, responses, or any payload-derived text — counts only (which makes it compatible with P1 inner messages and the redaction rules by construction). Metering is a **post-hoc record** and does not change the AI8 path: when the inference result causes an external effect, the `effect.intent`/`effect.executed` chain still applies; the budget **check** is a separate pre-execution enforcement point (performed by the scheduler over aggregate balances), distinct from metering (post-hoc booking). Daily/weekly/global budget aggregations are **derived data** (rebuildable by replaying the audit chain) and MUST NOT be written into the chain as aggregate nodes.
 
 L3/L4 side effects MUST use two-phase audit:
 

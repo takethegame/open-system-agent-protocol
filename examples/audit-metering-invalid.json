@@ -1,0 +1,72 @@
+{
+  "chain_id": "chain_01J9Z6Q3V8N2K4M7P1R5T0WX78",
+  "trace_id": "trace_01J9Z6Q3V8N2K4M7P1R5T0WX77",
+  "created_at": "2026-11-30T09:00:00Z",
+  "events": [
+    {
+      "task_id": "task_01J9Z6Q3V8N2K4M7P1R5T0WX77",
+      "actor": "agent://com.example.orchestrator/main#1a2b",
+      "action": "task.created",
+      "target": "task_01J9Z6Q3V8N2K4M7P1R5T0WX77",
+      "decision": "allow",
+      "trace_id": "trace_01J9Z6Q3V8N2K4M7P1R5T0WX77",
+      "audit_id": "audit_9ef085e3c80fee92",
+      "ts": "2026-11-30T08:24:54.570348Z",
+      "prev_hash": "sha256:0000000000000000",
+      "hash": "sha256:7bec68910d54bfeedb60531090988b5808190b60d26ae7f8650c932524ad3d6e"
+    },
+    {
+      "task_id": "task_01J9Z6Q3V8N2K4M7P1R5T0WX77",
+      "actor": "agent://com.example.calendar/agent#9c",
+      "action": "inference.metered",
+      "target": "local/qwen-4b",
+      "decision": "allow",
+      "model": "local/qwen-4b",
+      "tokens_in": 1234,
+      "tokens_out": 567,
+      "duration_ms": 890,
+      "consent_receipt_id": "cr_01J9Z6Q3V8N2K4M7P1R5T0WX99",
+      "trace_id": "trace_01J9Z6Q3V8N2K4M7P1R5T0WX77",
+      "audit_id": "audit_f1160e2c600a8514",
+      "ts": "2026-11-30T08:24:54.577904Z",
+      "prev_hash": "sha256:7bec68910d54bfeedb60531090988b5808190b60d26ae7f8650c932524ad3d6e",
+      "hash": "sha256:bd3bfab7a727238d8524132f448720cdae288de224b3d811b0fa1f278b95e3ed"
+    },
+    {
+      "task_id": "task_01J9Z6Q3V8N2K4M7P1R5T0WX77",
+      "actor": "agent://com.example.calendar/agent#9c",
+      "action": "inference.metered",
+      "target": "cloud/frontier-x",
+      "decision": "allow",
+      "model": "cloud/frontier-x",
+      "tokens_in": 221,
+      "tokens_out": 89,
+      "duration_ms": 1400,
+      "cost": {
+        "unit": "usd-microunits",
+        "amount": "1400"
+      },
+      "consent_receipt_id": "cr_01J9Z6Q3V8N2K4M7P1R5T0WXA1",
+      "trace_id": "trace_01J9Z6Q3V8N2K4M7P1R5T0WX77",
+      "audit_id": "audit_77929b290ce1d219",
+      "ts": "2026-11-30T08:24:54.578318Z",
+      "prev_hash": "sha256:bd3bfab7a727238d8524132f448720cdae288de224b3d811b0fa1f278b95e3ed",
+      "hash": "sha256:20406447590e72087205e02f64b649237f0d2baac83067783e04c295ec1ce8fc",
+      "prompt": "为一次会议找空闲时间…"
+    },
+    {
+      "task_id": "task_01J9Z6Q3V8N2K4M7P1R5T0WX77",
+      "actor": "agent://com.example.calendar/agent#9c",
+      "action": "effect.intent",
+      "phase": "intent",
+      "target": "cap://os/calendar/events",
+      "decision": "allow",
+      "consent_receipt_id": "cr_01J9Z6Q3V8N2K4M7P1R5T0WX99",
+      "trace_id": "trace_01J9Z6Q3V8N2K4M7P1R5T0WX77",
+      "audit_id": "audit_821ec8c18908781e",
+      "ts": "2026-11-30T08:24:54.578698Z",
+      "prev_hash": "sha256:20406447590e72087205e02f64b649237f0d2baac83067783e04c295ec1ce8fc",
+      "hash": "sha256:6685113184f89fc1ede57880f7936250b1f3b301ca97ea335ce1a0559863c2b3"
+    }
+  ]
+}

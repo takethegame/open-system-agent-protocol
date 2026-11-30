@@ -993,7 +993,20 @@ def _check_c7_export(chain: dict, params: dict) -> dict:
         }
 
     audit.verify_chain(chain)
-    return {"outcome": "accept", "state": {"chain_verified": True}}
+    state = {"chain_verified": True}
+    if params.get("aggregate_metering"):
+        # Budget aggregation is derived data: recomputed FROM the chain,
+        # never stored in it (standard.md §10.5, inference.metered).
+        metered = [
+            event for event in (chain.get("events") or [])
+            if event.get("action") == "inference.metered"
+        ]
+        state["metering"] = {
+            "events": len(metered),
+            "tokens_in": sum(int(event.get("tokens_in", 0)) for event in metered),
+            "tokens_out": sum(int(event.get("tokens_out", 0)) for event in metered),
+        }
+    return {"outcome": "accept", "state": state}
 
 
 def _check_c7_send(params: dict) -> dict:
