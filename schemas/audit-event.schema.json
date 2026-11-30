@@ -64,7 +64,9 @@
         "effect.reconciled",
         "egress.blocked",
         "error",
-        "inference.metered"
+        "inference.metered",
+        "trigger.fired",
+        "trigger.exhausted"
       ]
     },
     "phase": {
@@ -153,6 +155,22 @@
           ]
         }
       }
+    },
+    "trigger_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "allOf": [
@@ -241,6 +259,27 @@
           "tokens_in",
           "tokens_out",
           "duration_ms"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "enum": [
+              "trigger.fired",
+              "trigger.exhausted"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "then": {
+        "required": [
+          "trigger_id",
+          "event_id"
         ]
       }
     }

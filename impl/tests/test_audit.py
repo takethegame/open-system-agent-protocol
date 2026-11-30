@@ -147,6 +147,43 @@ class MeteringEventTests(unittest.TestCase):
             ledger.append(self.metered(phase="intent"))
         self.assertEqual(caught.exception.code, "SCHEMA_INVALID")
 
+    def test_trigger_events_chain_with_their_key_fields(self):
+        ledger = audit.AuditLedger(trace_id="trace_t1")
+        fired = ledger.append({
+            "task_id": "task_t1",
+            "actor": "agent://system/triggers#0",
+            "action": "trigger.fired",
+            "target": "trigger://user-alice/t_01",
+            "decision": "allow",
+            "trigger_id": "trigger://user-alice/t_01",
+            "event_id": "ev_01",
+            "attempt": 1,
+        })
+        exhausted = ledger.append({
+            "task_id": "task_t1",
+            "actor": "agent://system/triggers#0",
+            "action": "trigger.exhausted",
+            "target": "trigger://user-alice/t_01",
+            "decision": "deny",
+            "trigger_id": "trigger://user-alice/t_01",
+            "event_id": "ev_02",
+            "reason": "circuit_breaker",
+        })
+        self.assertTrue(fired["audit_id"] and exhausted["audit_id"])
+        self.assertTrue(verify_chain({"trace_id": "trace_t1", "events": ledger.events}))
+
+    def test_trigger_events_require_their_key_fields(self):
+        ledger = audit.AuditLedger(trace_id="trace_t2")
+        with self.assertRaises(OsapError) as caught:
+            ledger.append({
+                "actor": "agent://system/triggers#0",
+                "action": "trigger.fired",
+                "target": "trigger://user-alice/t_01",
+                "decision": "allow",
+                "event_id": "ev_01",  # trigger_id missing
+            })
+        self.assertEqual(caught.exception.code, "SCHEMA_INVALID")
+
     def test_metering_aggregation_is_rebuildable_from_the_chain(self):
         ledger = audit.AuditLedger(trace_id="trace_m5")
         ledger.append(self.metered())

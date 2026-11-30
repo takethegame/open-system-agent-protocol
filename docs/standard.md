@@ -1406,6 +1406,8 @@ CF MUST 优先复用 OS 原语，而不是复制其语义：
 
 **推理记账（`inference.metered`）**：执行模型推理的一方在推理完成后 MUST 写一条 `inference.metered` 事件，字段 `model`、`tokens_in`、`tokens_out`、`duration_ms` MUST；`cost`（`unit` + `amount`，费率是部署配置，不是协议对象）与 `consent_receipt_id`（云端路由时 MUST 链接放行的同意回执）MAY。记账事件 MUST NOT 包含提示词、响应内容或任何 payload 衍生文本——只有计数（因此天然兼容 P1 内层消息与脱敏规则）。记账是**事后记录**，不改变 AI8 路径：推理结果要产生外部作用，仍走 `effect.intent`/`effect.executed` 链条；预算的**检查**是执行前的另一个强制点（由调度方用聚合余额执行），与记账（事后落账）是两个动作。日/周/全局的预算聚合是**派生数据**（可从审计链重放重建），MUST NOT 作为聚合节点写入审计链。
 
+**触发器自动化（`trigger.fired` / `trigger.exhausted`）**：触发器每次成功触发 MUST 写一条 `trigger.fired`（字段 `trigger_id`、`event_id`、`attempt` MUST——`event_id` 即幂等键的一半，重放可见）；重试耗尽或熔断 MUST 写 `trigger.exhausted`（`reason` MUST：`retries_exhausted`/`circuit_breaker`/`uses_exhausted`）。事件记录的是自动化的事实（何时、试了几次、因何终止），不含事件数据内容。触发器撤销时，预授权 token 的撤销按 §5.4 既有语义级联。
+
 L3/L4 副作用 MUST 采用两段审计：
 
 1. 执行前写入 `effect.intent`（`phase=intent`），包含目标、参数摘要、同意回执与幂等键；
