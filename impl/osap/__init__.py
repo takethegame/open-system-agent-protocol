@@ -50,6 +50,7 @@ from . import (
     pcs,
     registry,
     schema,
+    semantic,
     store,
     task,
     transport,
@@ -74,6 +75,7 @@ from .keystore import (
 from .pcs import ConsentSigner, KeyRegistry
 from .store import JsonStore
 from .streams import StreamRegistry
+from .semantic import SemanticIndex
 
 __all__ = [
     "Admission",
@@ -99,6 +101,7 @@ __all__ = [
     "OsapError",
     "Quota",
     "STANDARD_CODES",
+    "SemanticIndex",
     "StreamRegistry",
     "SUPPORTED_MAJOR",
     "audit",
@@ -116,6 +119,7 @@ __all__ = [
     "pcs",
     "registry",
     "schema",
+    "semantic",
     "sender_identity",
     "store",
     "streams",

@@ -186,6 +186,26 @@ class Registry:
 
     # --- discovery ---------------------------------------------------------
 
+    def visible(self, record: dict, *, now: datetime | None = None,
+                sources: list[str] | None = None, risk_max: str | None = None) -> bool:
+        """The §6.5 MUST-level filters (freshness, visibility, source, risk).
+
+        Both `discover` and the semantic reranker (docs/semantic-discovery.md
+        §4) MUST go through this method: semantic similarity is a ranking
+        hint and can never admit a record these filters exclude.
+        """
+
+        if not self._fresh(record, now):
+            return False
+        if record["policy"]["visibility"] != "discoverable":
+            return False
+        if sources and record["source"]["kind"] not in sources:
+            return False
+        capability = record["capability"]
+        if risk_max and RISK_ORDER[capability["risk"]] > RISK_ORDER[risk_max]:
+            return False
+        return True
+
     def discover(self, query: dict, *, now: datetime | None = None) -> list[dict]:
         """Return candidates for an `osap.discover/v1` query (§6.5, §6.6)."""
 
@@ -197,14 +217,7 @@ class Registry:
 
         candidates = []
         for record in self._records.values():
-            if not self._fresh(record, now):
-                continue
-            if record["policy"]["visibility"] != "discoverable":
-                continue
-            if sources and record["source"]["kind"] not in sources:
-                continue
-            capability = record["capability"]
-            if risk_max and RISK_ORDER[capability["risk"]] > RISK_ORDER[risk_max]:
+            if not self.visible(record, now=now, sources=sources, risk_max=risk_max):
                 continue
             score = self._match(record, requires, schemas)
             if score == 0:

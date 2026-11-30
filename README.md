@@ -66,6 +66,7 @@ OSAP 的目标不是“再发明一个 Agent 协议”，而是定义 **本地�
 | [`docs/conformance.md`](docs/conformance.md) | 一致性等级、测试用例、互操作矩阵、报告格式 |
 | [`docs/p1-opaque-bus.md`](docs/p1-opaque-bus.md) | P1 Opaque Bus 0.2 设计提案(HPKE wire format、密钥发现、前向保密分析;非规范) |
 | [`docs/cross-device-trust.md`](docs/cross-device-trust.md) | 跨设备/跨组织信任根 0.2/0.3 设计提案(设备身份、配对信任根、P1 复用;非规范) |
+| [`docs/semantic-discovery.md`](docs/semantic-discovery.md) | 语义发现 0.2 设计提案(隐私影响评估、混合排序、本地索引;非规范) |
 | [`docs/prior-art.md`](docs/prior-art.md) | 先行工作、对比矩阵、可能的新颖点与可证伪主张 |
 | [`docs/design-draft.md`](docs/design-draft.md) | 早期设计说明（非规范性，保留背景与取舍） |
 | [`GOVERNANCE.md`](GOVERNANCE.md) | 版本、变更、角色、安全披露、外部标准联络 |
@@ -144,7 +145,7 @@ python3 tools/benchmark_revocation.py  # 撤销传播 P95（本地基准，不�
 4. **撤销分发需显式接线**：日志/拉订阅/推送通道已实现，但签发方必须显式 `notify()`,跨设备传播不在 0.1。
 5. **C2-05、C4-01、C6-08、C7-01 仍是 manual**:跨 App 同意 UI、原生注册表 TTL、跨进程恢复的真实集成未自动化。
 6. **两份 IETF draft 已提交（2026-11-21）**：`draft-zeng-osap-capability-tokens-00` 与 `draft-zeng-osap-consent-receipts-00` 在 [Datatracker](https://datatracker.ietf.org/drafts/current/) 公开（2027-05-25 过期）；剩余动作是两封 WG 联络 信（agentproto / OAuth，已署名待发），归属以 chairs 回复为准。
-7. **2026-11-24 审计发现的四个规范机制已全部实现（0.2 第 1–3 批）**：§7.2 `describe`、§7.1 "`refs` 句柄由发送方有权传递" 校验、§7.5 `stream.*` 流式传输与 §7.4 事件订阅（`Registry.describe`、`ContextFabric.authorize_refs`、`StreamRegistry`、`EventBroker`,见 roadmap §4）。**残留**:`obj://` 归属模型未建(未注册句柄 `unmodeled` 放行)、事件 broker 无跨进程 fan-out、流 credit 背压未做。
+7. **2026-11-24 审计发现的四个规范机制已全部实现（0.2 第 1–3 批）**：§7.2 `describe`、§7.1 "`refs` 句柄由发送方有权传递" 校验、§7.5 `stream.*` 流式传输与 §7.4 事件订阅（`Registry.describe`、`ContextFabric.authorize_refs`、`StreamRegistry`、`EventBroker`,见 roadmap §4）。**残留**:`obj://` 归属模型未建(未注册句柄 `unmodeled` 放行)、事件 broker 无跨进程 fan-out、流 credit 背压未做。**语义发现(开放问题 6)已实现**:`docs/semantic-discovery.md` + `impl/osap/semantic.py`——`intent` 向量仅作排序提示,本地计算、不留存,过滤不被语义绕过;`embed` 注入,不内置模型。
 
 ---
 
