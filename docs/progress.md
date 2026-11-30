@@ -1893,6 +1893,7 @@ python3 tools/check_docs.py
 | 2026-11-27 | **P1 套件协商实现**:设计文档 §4.1 重写为命名套件 + 声明-选择模型(降级面从结构上不存在);`SUITES` 表(`hpke-x25519-128` 默认、`hpke-x25519-256` 可选);`opaque.py`/`P1KeyRing`/`Bus` 全链 suite 参数化;kid 与套件绑定防替换;7 条新测试,累计 875 tests |
 | 2026-11-27 | **§3.6 P1 规范化**:`standard.md`/`standard.en.md` §3.6 从"P1 方向"升级为规范文字——可见性、声明-选择套件、AAD 完整性绑定、轮换窗口 FS、授权分工、审计路径、降级规则、双 profile 共存;§15 开放问题 11 关闭;P1 实现前提全部满足 |
 | 2026-11-27 | **P1 一致性用例**(先改文档后改用例):C0-08(opaque seal/unseal 往返、内层正常路由、无 auth 外泄、轮换销毁后不可解)与 C0-09(AAD 篡改 → `AUTH_DENIED`);`case.schema` 操作枚举新增 `p1`;报告重发 `osap-reference-2026-11-27.json`(70/74 pass);累计 873 tests |
+| 2026-11-30 | **跨设备/跨组织信任根设计提案**:新建 `docs/cross-device-trust.md`(非规范性 0.2/0.3 提案)——设备身份(`did:key` 自认证)、三类信任根(手动配对/账号联邦/组织联邦)、凭证跨设备语义(衰减不反转、撤销尽力而为 + 执行前检查兜底)、P1 从可选变 MUST、数据边界(受控复制,不做通用远端解析)、威胁模型与开放问题;roadmap 冻结表链接 |
 | 2026-11-20 | **闸门 1 完成**:署名者确认 §10.4 四条声明(BCP 78 授权、Simplified BSD、IETF Trust 处分、IPR 义务知悉);记录于 `drafts/submission/consent-record.md`,DCO 签名提交固化 |
 | 2026-11-20 | **闸门 2 完成**:IPR 三问自查——个人无相关专利/申请、雇主组合与本领域无关、无已知未授权使用;**无披露义务**,结论与检索记录见 `drafts/submission/ipr-landscape.md` §1/§3 |
 | 2026-11-21 | **闸门 6 就绪**:两份 draft `<date>` 更新为实际上传日 2026-11-21;`--submission --compile` 38 checks 与全量复核通过,待署名者在 Datatracker 上传 |
