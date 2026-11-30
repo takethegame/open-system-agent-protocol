@@ -145,9 +145,12 @@ OSAP 的定位是**本地绑定与联邦层**，不是又一个 Agent 通信协�
 | Session | `session://<session-id>` | `session://01JABCDEF...` |
 | Object | `obj://<alg>:<digest>` | `obj://sha256:9f2c...` |
 | Context | `ctx://<namespace>/<path>#<field>` | `ctx://user/profile#display_name` |
+| Memory | `mem://<subject>/<scope>/<id>` | `mem://user-alice/preference/mem_9f2c...`(0.2:记忆对象;`scope` ∈ {preference, fact, episode, artifact-summary, scheduling, capability}) |
+| Trigger | `trigger://<subject>/<trigger-id>` | `trigger://user-alice/t_9f2c...`(0.2:触发器注册表的本地键) |
 
 - `<instance-id>` 由 Agent 启动时生成，MUST 不可预测，SHOULD 使用 ULID 或 UUIDv7。
 - `<task-id>`、`<session-id>`、消息 `id` SHOULD 使用 ULID 或 UUIDv7。
+- `mem://`、`trigger://` 是本地注册表的键;`mem://` 的同意/可删除语义与 L2/L3 分区由记忆子系统承载(其设计见配套仓库的 ADR-0003),不改变本规范的授权原语。
 - 所有 URI MUST 符合 RFC 3986。
 - 时间戳 MUST 使用 RFC 3339 UTC（`Z` 结尾），精度至少到秒。
 
