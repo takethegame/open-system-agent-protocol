@@ -34,6 +34,8 @@
 ## 4. 实现落点(参考实现)
 
 - `Registry.index_manifest` 现在拒绝:清单中的 Agent 不属于该 App、Agent 名落在 `agent://system/...`、`publishes` 落在 `event://os/...`;
-- `cap://os/...` 的 offer 照常索引并由 `capability_descriptor` 解析(规范示例即此路径);
-- 绑定策略(多 provider 选谁)不在参考实现的范围内,属部署/注册表策略;
+- `cap://os/...` 的 offer 照常索引;`capability_offers(cap_uri)` 列出全部 `(descriptor, agent)`;
+- **绑定策略 seam**:`Registry(selector=...)` 在多 offer 时被调用(`selector(cap_uri, offers) -> offer | None`);返回 `None` = 名字未绑定(不可路由),返回不在 offers 里的值 = `ValueError`;
+- **默认 first-match 只是参考占位**,不是生产策略:部署 MUST 注入可解释、可覆盖的选择(信任、用户偏好、明确同意),不得让索引顺序静默决定;
+- 单 offer 不调用 selector(无歧义);
 - 一致性用例的 C2 fixture 继续用 `cap://os/...`,与本节一致。

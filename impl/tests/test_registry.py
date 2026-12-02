@@ -95,6 +95,64 @@ class RecordIndexTests(unittest.TestCase):
         self.assertIsNotNone(instance.manifest_for(manifest["app"]))
 
 
+class BindingSelectorTests(unittest.TestCase):
+    """namespace-governance: a core-domain name with several offers is policy-bound."""
+
+    def setUp(self):
+        self.base = json.loads((EXAMPLES / "manifest.json").read_text(encoding="utf-8"))
+        self.alt = json.loads(json.dumps(self.base))
+        self.alt["app"] = "app://com.example.alt"
+        self.alt["agents"][0]["agent"] = "agent://com.example.alt/agent#2"
+
+    def registry_with_both(self, selector=None):
+        instance = registry.Registry(selector=selector)
+        for manifest in (self.base, self.alt):
+            private, public = crypto.generate_keypair()
+            instance.trust(manifest["app"], public)
+            instance.index_manifest(crypto.sign_document(manifest, private))
+        return instance
+
+    def test_the_default_is_first_match_and_stays_a_placeholder(self):
+        instance = self.registry_with_both()
+        offers = instance.capability_offers("cap://os/calendar/events")
+        self.assertEqual([agent for _, agent in offers],
+                         ["agent://com.example.calendar/agent", "agent://com.example.alt/agent#2"])
+        descriptor, agent = instance.capability_descriptor("cap://os/calendar/events")
+        self.assertEqual(agent, "agent://com.example.calendar/agent")
+
+    def test_an_injected_selector_chooses_the_binding(self):
+        chosen = []
+
+        def prefer_alt(cap_uri, offers):
+            chosen.append((cap_uri, len(offers)))
+            return next(offer for offer in offers if offer[1].startswith("agent://com.example.alt/"))
+
+        instance = self.registry_with_both(selector=prefer_alt)
+        descriptor, agent = instance.capability_descriptor("cap://os/calendar/events")
+        self.assertEqual(agent, "agent://com.example.alt/agent#2")
+        self.assertEqual(chosen, [("cap://os/calendar/events", 2)])
+
+    def test_a_selector_can_leave_the_name_unbound(self):
+        instance = self.registry_with_both(selector=lambda cap_uri, offers: None)
+        self.assertIsNone(instance.capability_descriptor("cap://os/calendar/events"))
+
+    def test_a_selector_cannot_invent_an_offer(self):
+        instance = self.registry_with_both(
+            selector=lambda cap_uri, offers: ({"cap": "cap://os/calendar/events"}, "agent://evil#1")
+        )
+        with self.assertRaises(ValueError):
+            instance.capability_descriptor("cap://os/calendar/events")
+
+    def test_a_single_offer_skips_the_selector(self):
+        calls = []
+        instance = registry.Registry(selector=lambda *args: calls.append(args))
+        private, public = crypto.generate_keypair()
+        instance.trust(self.base["app"], public)
+        instance.index_manifest(crypto.sign_document(self.base, private))
+        self.assertIsNotNone(instance.capability_descriptor("cap://os/calendar/events"))
+        self.assertEqual(calls, [])
+
+
 class ManifestNamespaceTests(unittest.TestCase):
     """§4.4 as clarified: cap://os names are offers; system prefixes stay closed."""
 

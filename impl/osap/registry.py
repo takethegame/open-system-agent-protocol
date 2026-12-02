@@ -43,11 +43,18 @@ def _now() -> datetime:
 class Registry:
     """In-memory RFS holding verified manifests and fresh capability records."""
 
-    def __init__(self, trust_store: dict[str, str] | None = None) -> None:
+    def __init__(self, trust_store: dict[str, str] | None = None, *, selector=None) -> None:
+        if selector is not None and not callable(selector):
+            raise ValueError("selector must be callable")
         self._trust: dict[str, str] = dict(trust_store or {})
         self._manifests: dict[str, dict] = {}
         self._records: dict[str, dict] = {}
         self._rotations: dict[str, tuple[datetime, int]] = {}
+        # Binding policy for a core-domain name with several offers. The
+        # default is first-match (a reference placeholder, not a policy);
+        # a deployment injects trust/preference/consent and MUST be able
+        # to explain and override the choice (namespace-governance.md).
+        self._selector = selector
 
     # --- trust -------------------------------------------------------------
 
@@ -129,22 +136,49 @@ class Registry:
                 return entry
         return None
 
-    def capability_descriptor(self, cap_uri: str) -> tuple[dict, str] | None:
-        """Resolve `cap://...` to `(descriptor, agent)` from manifests or records.
+    def capability_offers(self, cap_uri: str) -> list[tuple[dict, str]]:
+        """Every `(descriptor, agent)` offering `cap_uri`, in indexing order.
 
-        The Bus needs this to turn an envelope route (`to.capability`) into the
-        receiving agent, and to read the declared risk class (§5.1, §5.4).
+        A core-domain name may have several offers (namespace-governance.md);
+        this exposes them so a binding policy can choose rather than let
+        indexing order decide silently.
         """
 
+        offers: list[tuple[dict, str]] = []
         for manifest in self._manifests.values():
             for entry in manifest.get("agents", []):
                 for descriptor in entry.get("capabilities", []):
                     if descriptor.get("cap") == cap_uri:
-                        return descriptor, entry["agent"]
+                        offers.append((descriptor, entry["agent"]))
         for record in self._records.values():
             if record["capability"]["cap"] == cap_uri:
-                return record["capability"], record["agent"]
-        return None
+                offers.append((record["capability"], record["agent"]))
+        return offers
+
+    def capability_descriptor(self, cap_uri: str) -> tuple[dict, str] | None:
+        """Resolve `cap://...` to the BOUND `(descriptor, agent)`.
+
+        The Bus needs this to turn an envelope route (`to.capability`) into
+        the receiving agent, and to read the declared risk class (§5.1,
+        §5.4). With several offers, the injected `selector` decides; the
+        reference default is first-match, which is a placeholder, not a
+        production policy. A selector returning None leaves the name
+        unbound (and therefore unroutable).
+        """
+
+        offers = self.capability_offers(cap_uri)
+        if not offers:
+            return None
+        if len(offers) == 1:
+            return offers[0]
+        if self._selector is None:
+            return offers[0]
+        chosen = self._selector(cap_uri, list(offers))
+        if chosen is None:
+            return None
+        if chosen not in offers:
+            raise ValueError("selector returned an offer that was not proposed")
+        return chosen
 
     def risk_of(self, cap_uri: str) -> str | None:
         """Return the declared risk class for a capability, if known."""

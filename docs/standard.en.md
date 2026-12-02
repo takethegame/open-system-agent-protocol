@@ -1671,6 +1671,7 @@ New tests MUST first enter `conformance.en.md`; this table does not maintain ide
 
 - `cap://os/...` holds core-domain interface names (calendar, contacts, files, messaging, notifications, etc.) that the registry binds to implementations; the name does not belong to the implementer, and implementations are replaceable and plural.
 - `cap://<vendor-domain>/...` is used for vendor extensions.
+- When several implementations offer the same core-domain name, the registry SHOULD choose the binding by an explainable, overridable local policy; indexing order must not be the only policy.
 - Registering a capability MUST provide: name, actions, resources, schema, risk, cost, and consent mode.
 
 ### 14.3 Event topics
