@@ -20,6 +20,10 @@ from osap.clock import parse_timestamp
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 
 
+def _receiver(envelope: dict) -> str:
+    return (envelope.get("to") or {}).get("agent", "")
+
+
 def record_agent() -> str:
     return "agent://com.example.calendar/agent#9c"
 
@@ -363,6 +367,56 @@ class DescribeRoutingTests(unittest.TestCase):
         }
         with self.assertRaises(NotImplementedError):
             bare.receive(message)
+
+
+class BusAuthTests(unittest.TestCase):
+    """§5.4: the Bus refuses routing when the capability bindings fail."""
+
+    def setUp(self):
+        self.token = json.loads((EXAMPLES / "capability.json").read_text(encoding="utf-8"))
+        self.authority = capability.CapabilityAuthority()
+        self.authority.issue(self.token)
+        self.tokens = {self.token["cap_id"]: self.token}
+        self.envelope = load("request.json")
+        # Route by agent so the audience is decidable without the dev registry.
+        self.envelope["to"] = {"agent": self.token["audience"]}
+
+    def bus(self, *, checker=True) -> Bus:
+        def check(message, auth):
+            token = self.tokens.get(auth.get("cap_id"))
+            if token is None:
+                raise OsapError("CAPABILITY_UNKNOWN", "unknown cap_id")
+            self.authority.check_binding(
+                token, message, audience=_receiver(message)
+            )
+
+        bus = Bus(auth_checker=check if checker else None)
+        bus.handshake({"osap": "0.1"})
+        return bus
+
+    def test_a_binding_mismatch_is_refused_before_dispatch(self):
+        bus = self.bus()
+        self.envelope["from"] = "agent://com.example.ghost/main#1"
+        envelope.validate(self.envelope)
+        with self.assertRaises(OsapError) as caught:
+            bus.receive(self.envelope)
+        self.assertEqual(caught.exception.code, "CAPABILITY_SUBJECT_MISMATCH")
+        self.assertEqual(bus.side_effects, 0)  # the gate is PRE-dispatch
+
+    def test_a_matching_binding_dispatches(self):
+        bus = self.bus()
+        envelope.validate(self.envelope)
+        result = bus.receive(self.envelope)
+        self.assertEqual(result["type"], "result")
+        self.assertEqual(bus.side_effects, 1)
+
+    def test_without_a_checker_the_receiver_remains_the_enforcement_point(self):
+        bus = self.bus(checker=False)
+        self.envelope["from"] = "agent://com.example.ghost/main#1"
+        envelope.validate(self.envelope)
+        result = bus.receive(self.envelope)
+        self.assertEqual(result["type"], "result")
+        self.assertEqual(bus.side_effects, 1)
 
 
 class ClockSkewTests(unittest.TestCase):

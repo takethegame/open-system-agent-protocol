@@ -83,6 +83,7 @@ class Bus:
         progress_board=None,
         describe_service=None,
         refs_authorizer=None,
+        auth_checker=None,
         clock=None,
         streams=None,
         events=None,
@@ -112,6 +113,8 @@ class Bus:
             raise ValueError("describe_service must expose describe()")
         if refs_authorizer is not None and not callable(refs_authorizer):
             raise ValueError("refs_authorizer must be callable")
+        if auth_checker is not None and not callable(auth_checker):
+            raise ValueError("auth_checker must be callable")
         if clock is not None and not callable(clock):
             raise ValueError("clock must be callable")
         if streams is not None and not callable(getattr(streams, "chunk", None)):
@@ -127,6 +130,7 @@ class Bus:
         self.progress_board = progress_board
         self.describe_service = describe_service
         self.refs_authorizer = refs_authorizer
+        self.auth_checker = auth_checker
         self.streams = streams
         self.events = events
         self._clock = clock
@@ -386,6 +390,15 @@ class Bus:
                 "this bus requires P1 opaque bodies for task-scoped messages",
                 details={"reason": "p1_required"},
             )
+
+        # §5.4: the Bus refuses routing when the statelessly decidable
+        # capability bindings fail (subject == from, audience == receiver,
+        # task binding). The check is wired through an injected checker
+        # because decoding and verifying the token is the CA's job; the
+        # receiver still re-checks and owns the stateful conditions.
+        auth = message.get("auth")
+        if auth and self.auth_checker is not None and kind in ("request", "delegate", "handoff"):
+            self.auth_checker(message, auth)
 
         # §7.1: the sender must be allowed to pass every handle in refs. The
         # check is wired through an authorizer because handle ownership lives
