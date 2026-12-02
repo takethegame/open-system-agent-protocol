@@ -118,6 +118,8 @@ The adapter API and mutation semantics are in [`conformance/README.md`](../confo
 | C0-05 | `request` with duplicate `id` | Side effects not executed twice |
 | C0-06 | Message-type transport forced into length prefixing | Considered non-conforming |
 | C0-07 | System clock rollback / suspend-resume | Timeouts are not extended; expired requests are rejected |
+| C0-08 | P1 opaque envelope seal/unseal round trip | The Bus sees only `osap.opaque/v1`; the inner request routes normally |
+| C0-09 | P1 metadata tampering and `kid` rotation destruction | Decryption fails, `AUTH_DENIED` |
 
 ### C1 — Identity
 
@@ -140,6 +142,9 @@ The adapter API and mutation semantics are in [`conformance/README.md`](../confo
 | C2-04 | Expired capability record | Not used for authorization decisions |
 | C2-05 | Native capability deleted | Invalidated within TTL |
 | C2-06 | Federated record lacks `provenance` | Indexing rejected |
+| C2-07 | `describe` by agent | Returns the full record (including policy); restricted records are not returned |
+
+> The C2 fixtures have third-party signed manifests offering core-domain capabilities under `cap://os/...` — the offer/bind model (§4.4/§14.2, `docs/namespace-governance.md`), not third-party ownership of a reserved namespace. Indexing grants no execution right: execution still needs a token whose `audience` binds to the provider instance. The reference implementation also rejects `agent://system/...` claims and `event://os/...` publication in a manifest (unit tests).
 
 ### C3 — Authorization
 
@@ -157,6 +162,7 @@ The adapter API and mutation semantics are in [`conformance/README.md`](../confo
 | C3-10 | Expired receipt | `POLICY_CONSENT_EXPIRED` |
 | C3-11 | Insufficient receipt scope | `POLICY_CONSENT_SCOPE_MISMATCH` |
 | C3-12 | Receipt `audience` inconsistent with the recipient | Rejected, `POLICY_CONSENT_SCOPE_MISMATCH` |
+| C3-13 | A child capability invents a concurrency quota (the parent never declared `max_in_flight`) | Rejected, `CAPABILITY_ATTENUATION_INVALID` — concurrency quotas narrow only, never appear from nothing (§5.3 revision A) |
 
 ### C4 — Collaboration
 
@@ -173,6 +179,8 @@ The adapter API and mutation semantics are in [`conformance/README.md`](../confo
 | C4-09 | Crash before a side effect (intent only) | Marked unknown, not automatically replayed |
 | C4-10 | Original owner still sends requests for that task after handoff | Rejected |
 | C4-11 | handoff rejected, task remains with the original owner | State and budget unchanged |
+| C4-12 | The assignee sends `status` progress | `consumed` settles and the remaining budget is returned |
+| C4-13 | Streaming results arrive out of order | Deduplicated and ordered by `seq`; gaps are detectable |
 
 ### C5 — Context
 
@@ -214,6 +222,9 @@ The adapter API and mutation semantics are in [`conformance/README.md`](../confo
 | C7-05 | Replay | Side effects not executed twice |
 | C7-06 | L3 side effect with intent but no outcome | Marked unknown + alert |
 | C7-07 | Compromised Bus | Fails explicitly in 0.1; separately assessed in P1 |
+| C7-08 | Event publication and subscription | Subscribers receive matching-topic events, at most once |
+| C7-09 | `inference.metered` ledger | Events chain and verify; `model`/`tokens_in`/`tokens_out`/`duration_ms` are MUST fields, and cloud routing carries `consent_receipt_id` |
+| C7-10 | A metering event carries payload content | The schema whitelist rejects it (`SCHEMA_INVALID`) — metering is counts only |
 
 ---
 
