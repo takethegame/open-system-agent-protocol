@@ -387,14 +387,12 @@ Bus 返回 `welcome`，包含 `session_id`、特性开关、限制与 Bus 公钥
 
 ### 4.4 Reserved namespaces
 
-以下命名空间保留给系统：
+四类前缀,两种规则(澄清见 `docs/namespace-governance.md`):
 
-- `agent://system/...`
-- `cap://os/...`
-- `ctx://os/...`
-- `event://os/...`
+- `agent://system/...`、`ctx://os/...`、`event://os/...` 保留给系统:第三方 App MUST NOT 以自身名义注册;MUST NOT 发布 `event://os/...`(MAY 订阅,需能力与过滤)。违反者 MUST 被拒绝并记录审计事件。
+- `cap://os/...` 是**核心域接口名**,由能力注册表管理(§14.2)。第三方 App MAY 在签名清单中声明实现(offer),由注册表绑定到 provider;**名称不属于实现者**,注册表 MAY 改绑,MUST NOT 让一个 App 单方面占有。未绑定到 provider 的 `cap://os/...` MUST NOT 被解析为可路由能力。
 
-第三方 App MUST NOT 注册这些命名空间。违反者 MUST 被拒绝并记录审计事件。
+清单索引不授予执行权:执行仍需能力 token,且 `audience` 绑定到 provider 的具体 Agent 实例(§5.4)。
 
 ### 4.5 Keys and signatures
 
@@ -1472,7 +1470,7 @@ L3/L4 副作用 MUST 采用两段审计：
 - Agent ID MUST 由 Bus 在注册时分配/确认，不能仅凭 `hello` 自称。
 - `agent://` 是本地命名，不是自认证标识；Bus MUST 维护名称到 `(app, public_key, session)` 的绑定。
 - `hello.public_key` MUST 与 App 清单或 OS 密钥库绑定；Bus MUST 校验私钥占有证明。
-- `agent://system/...` 与 `cap://os/...` 保留；第三方注册 MUST 失败。
+- `agent://system/...`、`ctx://os/...`、`event://os/...` 保留；第三方注册/发布 MUST 失败。`cap://os/...` 是注册表管理的核心域接口名：第三方 MAY 声明实现，但不得占有或自行解析（§4.4、§14.2）。
 - 代码签名/包身份变化 MUST 触发重新注册与能力复核。
 
 ### 11.3 Confused deputy
@@ -1669,7 +1667,7 @@ OSAP 不试图检测所有恶意文本，而是做三件事：
 
 ### 14.2 Capability namespaces
 
-- `cap://os/...` 保留给核心域（日历、联系人、文件、消息、通知等）。
+- `cap://os/...` 是核心域接口名（日历、联系人、文件、消息、通知等），由注册表绑定实现；名称不属于实现者，实现可替换、可多元。
 - `cap://<vendor-domain>/...` 用于厂商扩展。
 - 注册能力 MUST 提供：名称、动作、资源、schema、风险、成本、同意模式。
 

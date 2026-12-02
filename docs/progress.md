@@ -49,7 +49,7 @@
 | 一致性用例 | 68 / 68 |
 | 校验与基准工具 | 6 |
 | Markdown 文件 | 42 |
-| 参考实现 | 27 个模块 + 适配器（10808 行）+ 906 个单元测试 + 77 条一致性用例（73 pass） |
+| 参考实现 | 27 个模块 + 适配器（10808 行）+ 911 个单元测试 + 77 条一致性用例（73 pass） |
 | 形式化模型 | 4 个 TLA+ 模块 + 6 个配置 + `check.sh`（479 行） |
 | 端到端演示 | `demo/run_demo.py`（672 行，含崩溃恢复第 7 节）+ 演示说明 |
 | 中英平行文档 | 9 对 |
@@ -1901,6 +1901,7 @@ python3 tools/check_docs.py
 | 2026-11-30 | **修订 A 上游化(并发额度)**:token 约束词表新增 `max_in_flight`/`max_parallel`(schema 白名单 fail closed);衰减单调(子 ≤ 父)+ **父未声明时子声明即衰减失败**(并发额度只能收窄不能凭空出现);§5.2/§5.3 规范化(中英;执行点二分不变——有状态条件接收方强制;未知约束字段 fail closed 判例);C3-13 用例(77 例 73 pass);4 条新测试,累计 901 tests;报告重发 |
 | 2026-11-30 | **触发器事件类型 + 命名表同步**:schema 增 `trigger.fired`/`trigger.exhausted`(键字段 allOf 强制)+ §10.5 规范块(中英);URI 表增 `mem://`/`trigger://` 行(0.2 实现已发出,规范同步);+2 单元测试,累计 903 tests |
 | 2026-11-30 | **Bus 的 §5.4 派发前闸门**:`Bus.auth_checker` 注入钩子(`subject`/`audience`/`task` 无状态绑定在 dispatch 前校验;接收方仍复核有状态条件);3 条新测试(`BusAuthTests`),累计 906 tests;ai-os 的 M3.5 组合切片用它把触发器 firing 送上 wire |
+| 2026-11-30 | **命名空间治理澄清**:`cap://os/...` 是注册表管理的核心域接口名(offer/bind),不是系统所有权;§4.4/§11.2/§14.2 中英同步;`index_manifest` 拒绝清单冒用 `agent://system/...`、跨 App Agent 与 `event://os/...` 发布;5 条新测试,累计 911 tests |
 | 2026-11-20 | **闸门 1 完成**:署名者确认 §10.4 四条声明(BCP 78 授权、Simplified BSD、IETF Trust 处分、IPR 义务知悉);记录于 `drafts/submission/consent-record.md`,DCO 签名提交固化 |
 | 2026-11-20 | **闸门 2 完成**:IPR 三问自查——个人无相关专利/申请、雇主组合与本领域无关、无已知未授权使用;**无披露义务**,结论与检索记录见 `drafts/submission/ipr-landscape.md` §1/§3 |
 | 2026-11-21 | **闸门 6 就绪**:两份 draft `<date>` 更新为实际上传日 2026-11-21;`--submission --compile` 38 checks 与全量复核通过,待署名者在 Datatracker 上传 |

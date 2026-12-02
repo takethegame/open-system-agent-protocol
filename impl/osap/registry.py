@@ -62,12 +62,54 @@ class Registry:
     # --- manifests ---------------------------------------------------------
 
     def index_manifest(self, manifest: dict) -> dict:
-        """Validate and verify a manifest before indexing it (§6.1)."""
+        """Validate, verify, and namespace-check a manifest before indexing (§6.1)."""
 
         schema.validate(MANIFEST_SCHEMA, manifest)
         self.require_manifest_signature(manifest)
+        self._check_manifest_namespaces(manifest)
         self._manifests[manifest["app"]] = manifest
         return manifest
+
+    def _check_manifest_namespaces(self, manifest: dict) -> None:
+        """§4.4: system prefixes stay system-only; cap://os names are offers.
+
+        `cap://os/...` is a core-domain interface name, not app property
+        (docs/namespace-governance.md), so an offer is indexed and the
+        registry later binds it. Agent names and event publication are
+        different: those prefixes are the system's.
+        """
+
+        app = manifest["app"]
+        for entry in manifest.get("agents", []):
+            agent = entry.get("agent", "")
+            try:
+                owner = identity.app_of_agent(agent)
+            except OsapError:
+                raise OsapError(
+                    "AUTH_DENIED",
+                    "manifest agent is not a valid agent name",
+                    details={"agent": agent},
+                )
+            if owner != app:
+                raise OsapError(
+                    "AUTH_DENIED",
+                    "manifest agent does not belong to the app",
+                    details={"agent": agent, "app": app},
+                )
+            if identity.is_reserved(agent):
+                raise OsapError(
+                    "AUTH_DENIED",
+                    "reserved agent namespace cannot be registered by a third party",
+                    details={"agent": agent},
+                )
+            publishes = (entry.get("events") or {}).get("publishes") or []
+            for topic in publishes:
+                if topic.startswith("event://os/"):
+                    raise OsapError(
+                        "AUTH_DENIED",
+                        "reserved event topics cannot be published by a third party",
+                        details={"topic": topic},
+                    )
 
     def require_manifest_signature(self, manifest: dict) -> None:
         app = manifest.get("app")

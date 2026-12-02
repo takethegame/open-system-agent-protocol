@@ -143,6 +143,8 @@ python3 tools/conformance_run.py --impl path/to/adapter.py --format md
 | C2-06 | 联邦记录缺少 `provenance` | 拒绝索引 |
 | C2-07 | describe 按 agent 查询详情 | 返回完整记录（含 policy），restricted 不返回 |
 
+> C2 的 fixture 用第三方签名清单声明 `cap://os/...` 核心域能力——这是 §4.4/§14.2 的 **offer/bind** 模型(`docs/namespace-governance.md`),不是第三方占有保留命名空间。清单索引不授予执行权:执行仍需 token,且 `audience` 绑定 provider 实例。参考实现同时拒绝清单中的 `agent://system/...` 与 `event://os/...` 发布(单元测试覆盖)。
+
 ### C3 — Authorization
 
 | 编号 | 场景 | 期望 |

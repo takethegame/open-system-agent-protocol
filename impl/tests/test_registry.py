@@ -95,6 +95,56 @@ class RecordIndexTests(unittest.TestCase):
         self.assertIsNotNone(instance.manifest_for(manifest["app"]))
 
 
+class ManifestNamespaceTests(unittest.TestCase):
+    """§4.4 as clarified: cap://os names are offers; system prefixes stay closed."""
+
+    def signed(self, mutate=None):
+        private, public = crypto.generate_keypair()
+        manifest = json.loads((EXAMPLES / "manifest.json").read_text(encoding="utf-8"))
+        if mutate is not None:
+            mutate(manifest)
+        instance = registry.Registry()
+        instance.trust(manifest["app"], public)
+        return instance, crypto.sign_document(manifest, private)
+
+    def test_a_third_party_core_domain_capability_is_an_offer_not_a_violation(self):
+        instance, manifest = self.signed()
+        instance.index_manifest(manifest)
+        descriptor, agent = instance.capability_descriptor("cap://os/calendar/events")
+        self.assertEqual(descriptor["cap"], "cap://os/calendar/events")
+        self.assertEqual(agent, "agent://com.example.calendar/agent")
+
+    def test_a_manifest_cannot_claim_the_system_agent_namespace(self):
+        def mutate(manifest):
+            manifest["agents"][0]["agent"] = "agent://system/registry#0"
+        instance, manifest = self.signed(mutate)
+        with self.assertRaises(OsapError) as caught:
+            instance.index_manifest(manifest)
+        self.assertEqual(caught.exception.code, "AUTH_DENIED")
+
+    def test_a_manifest_agent_must_belong_to_the_app(self):
+        def mutate(manifest):
+            manifest["agents"][0]["agent"] = "agent://com.example.other/agent#1"
+        instance, manifest = self.signed(mutate)
+        with self.assertRaises(OsapError) as caught:
+            instance.index_manifest(manifest)
+        self.assertEqual(caught.exception.code, "AUTH_DENIED")
+
+    def test_a_manifest_cannot_publish_system_event_topics(self):
+        def mutate(manifest):
+            manifest["agents"][0]["events"]["publishes"] = ["event://os/user/activity"]
+        instance, manifest = self.signed(mutate)
+        with self.assertRaises(OsapError) as caught:
+            instance.index_manifest(manifest)
+        self.assertEqual(caught.exception.code, "AUTH_DENIED")
+
+    def test_subscribing_to_a_system_topic_is_allowed(self):
+        # The canonical manifest subscribes to event://os/user/activity.
+        instance, manifest = self.signed()
+        instance.index_manifest(manifest)
+        self.assertIsNotNone(instance.manifest_for(manifest["app"]))
+
+
 class DiscoveryTests(unittest.TestCase):
     def setUp(self):
         self.instance = registry.Registry()

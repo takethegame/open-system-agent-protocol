@@ -389,14 +389,12 @@ The Bus returns `welcome`, containing the `session_id`, feature switches, limits
 
 ### 4.4 Reserved namespaces
 
-The following namespaces are reserved for the system:
+Four prefixes, two rules (clarified in `docs/namespace-governance.md`):
 
-- `agent://system/...`
-- `cap://os/...`
-- `ctx://os/...`
-- `event://os/...`
+- `agent://system/...`, `ctx://os/...`, and `event://os/...` are reserved for the system: a third-party App MUST NOT register them in its own name, and MUST NOT publish to `event://os/...` (it MAY subscribe, with a capability and a filter). Violators MUST be rejected and an audit event recorded.
+- `cap://os/...` holds **core-domain interface names** administered by the capability registry (§14.2). A third-party App MAY offer an implementation in its signed manifest, and the registry binds the name to a provider; **the name does not belong to the implementer**, the registry MAY rebind, and no App may unilaterally own it. A `cap://os/...` name with no bound provider MUST NOT resolve to a routable capability.
 
-Third-party Apps MUST NOT register these namespaces. Violators MUST be rejected and an audit event recorded.
+Indexing a manifest grants no execution right: execution still requires a capability token whose `audience` is bound to the provider's concrete Agent instance (§5.4).
 
 ### 4.5 Keys and signatures
 
@@ -1474,7 +1472,7 @@ Users MUST be able to view:
 - Agent IDs MUST be assigned/confirmed by the Bus at registration and cannot be self-asserted via `hello` alone.
 - `agent://` is a local naming scheme, not a self-authenticating identifier; the Bus MUST maintain the binding from name to `(app, public_key, session)`.
 - `hello.public_key` MUST be bound to the App manifest or OS key store; the Bus MUST verify proof of private key possession.
-- `agent://system/...` and `cap://os/...` are reserved; third-party registration MUST fail.
+- `agent://system/...`, `ctx://os/...`, and `event://os/...` are reserved; third-party registration/publication MUST fail. `cap://os/...` holds registry-administered core-domain interface names: a third party MAY offer an implementation but MUST NOT own or self-resolve the name (§4.4, §14.2).
 - A change in code signature/package identity MUST trigger re-registration and capability re-validation.
 
 ### 11.3 Confused deputy
@@ -1671,7 +1669,7 @@ New tests MUST first enter `conformance.en.md`; this table does not maintain ide
 
 ### 14.2 Capability namespaces
 
-- `cap://os/...` is reserved for core domains (calendar, contacts, files, messaging, notifications, etc.).
+- `cap://os/...` holds core-domain interface names (calendar, contacts, files, messaging, notifications, etc.) that the registry binds to implementations; the name does not belong to the implementer, and implementations are replaceable and plural.
 - `cap://<vendor-domain>/...` is used for vendor extensions.
 - Registering a capability MUST provide: name, actions, resources, schema, risk, cost, and consent mode.
 
