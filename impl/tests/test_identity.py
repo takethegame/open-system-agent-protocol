@@ -126,9 +126,14 @@ class RegistrationTests(unittest.TestCase):
         self.assertEqual(identity.app_of_agent(AGENT), APP)
 
     def test_reserved_prefixes(self):
-        for name in ("agent://system/bus#0", "cap://os/calendar/events", "ctx://os/x"):
+        for name in ("agent://system/bus#0", "ctx://os/x", "event://os/user/activity"):
             self.assertTrue(identity.is_reserved(name))
         self.assertFalse(identity.is_reserved(AGENT))
+
+    def test_core_domain_capability_names_are_not_reserved(self):
+        # cap://os/... is a registry-bound interface name (offer/bind), not
+        # system property — docs/namespace-governance.md.
+        self.assertFalse(identity.is_reserved("cap://os/calendar/events"))
 
 
 if __name__ == "__main__":

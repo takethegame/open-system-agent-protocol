@@ -16,10 +16,13 @@ from dataclasses import dataclass
 from . import envelope
 from .errors import OsapError
 
-#: Namespaces reserved for the system (§4.4). Third parties MUST NOT register.
+#: System-only namespaces (§4.4). Third parties MUST NOT register them.
+#:
+#: `cap://os/...` is deliberately absent: it holds core-domain interface
+#: names administered by the capability registry (offer/bind), not system
+#: property — see docs/namespace-governance.md.
 RESERVED_PREFIXES = (
     "agent://system/",
-    "cap://os/",
     "ctx://os/",
     "event://os/",
 )
